@@ -11,7 +11,7 @@ import AboutMeModal from './components/AboutMeModal';
 import { BLOG_POSTS, CATEGORIES } from './constants';
 import { BlogPost, ViewState, MobileTab } from './types';
 import { Analytics } from '@vercel/analytics/react';
-import { Routes, Route, useNavigate, useLocation, useParams } from 'react-router-dom';
+import { Routes, Route, useNavigate, useLocation } from 'react-router-dom';
 import { HelmetProvider } from 'react-helmet-async';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import SEO from './components/SEO';
@@ -38,12 +38,11 @@ const App: React.FC = () => {
     return 'feed';
   }, [location.pathname]);
 
-  const { id: postId } = useParams(); // Note: we'll use this in a nested component or via the URL directly
-  
   // Find selected post from URL if in post view
   const selectedPost = useMemo(() => {
     if (currentView === 'post') {
-      const id = location.pathname.split('/').pop();
+      const parts = location.pathname.split('/').filter(Boolean);
+      const id = parts[parts.length - 1];
       return BLOG_POSTS.find(p => p.id === id) || null;
     }
     return null;
@@ -141,71 +140,7 @@ const App: React.FC = () => {
   };
 
 
-  const CurrentContent = () => (
-    <Routes location={location} key={location.pathname}>
-      <Route path="/" element={
-        <HomePage 
-          posts={filteredPosts} 
-          activeCategory={activeCategory} 
-          onCategoryChange={setActiveCategory} 
-          categories={CATEGORIES} 
-          onPostClick={handlePostClick} 
-        />
-      } />
-      <Route path="/about" element={<AboutPage onBack={handleGoHome} scrollToContact={scrollToContact} />} />
-      <Route path="/post/:id" element={
-        selectedPost ? (
-          <div className="max-w-4xl mx-auto w-full">
-            <PostDetail post={selectedPost} allPosts={BLOG_POSTS} onBack={handleGoHome} onPostClick={handlePostClick} />
-          </div>
-        ) : (
-          <div className="text-center py-20">
-            <h2 className="text-2xl font-bold">Post not found</h2>
-            <button onClick={handleGoHome} className="mt-4 text-oracle-red underline">Return Home</button>
-          </div>
-        )
-      } />
-      {/* Mobile-only views */}
-      <Route path="/explore" element={
-        <div className="lg:hidden py-4 space-y-8 max-w-2xl mx-auto">
-          <Sidebar
-            categories={CATEGORIES}
-            activeCategory={activeCategory}
-            onCategoryChange={(cat) => {
-              setActiveCategory(cat);
-              navigate('/');
-            }}
-          />
-        </div>
-      } />
-      <Route path="/ai" element={
-        <div className="lg:hidden py-4 h-[calc(100vh-16rem)] min-h-[500px] max-w-2xl mx-auto">
-          <OracleAssistant />
-        </div>
-      } />
-      <Route path="/more" element={
-        <div className="lg:hidden py-6 text-center space-y-8 max-w-xl mx-auto">
-          <div
-            className="relative isolate w-48 h-48 bg-slate-200/50 dark:bg-slate-800/50 backdrop-blur-md rounded-full mx-auto overflow-hidden shadow-xl cursor-pointer p-2 border border-slate-200 dark:border-slate-700"
-            onClick={() => setIsAboutModalOpen(true)}
-          >
-            <div className="absolute inset-[-20%] bg-oracle-red/30 liquid-shape blur-[20px] -z-10 animate-pulse-slow"></div>
-            <img src="/avatar.png" alt="Author" className="w-full h-full object-cover rounded-full" />
-          </div>
-          <div className="grid grid-cols-2 gap-4 px-4">
-            <button onClick={handleGoHome} className="relative isolate overflow-hidden bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl p-6 rounded-3xl border border-slate-100 dark:border-slate-800 font-black text-xs uppercase tracking-widest text-slate-800 dark:text-white group">
-              <div className="absolute inset-[-50%] bg-oracle-red/10 liquid-shape blur-[30px] opacity-0 group-hover:opacity-100 transition-opacity -z-10"></div>
-              Home
-            </button>
-            <button onClick={() => navigateTo('about')} className="relative isolate overflow-hidden bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl p-6 rounded-3xl border border-slate-100 dark:border-slate-800 font-black text-xs uppercase tracking-widest text-slate-800 dark:text-white group">
-              <div className="absolute inset-[-50%] bg-oracle-red/10 liquid-shape blur-[30px] opacity-0 group-hover:opacity-100 transition-opacity -z-10"></div>
-              About
-            </button>
-          </div>
-        </div>
-      } />
-    </Routes>
-  );
+
 
 
   return (
@@ -248,7 +183,69 @@ const App: React.FC = () => {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.3, ease: "easeOut" }}
             >
-              <CurrentContent />
+              <Routes location={location} key={location.pathname}>
+                <Route path="/" element={
+                  <HomePage 
+                    posts={filteredPosts} 
+                    activeCategory={activeCategory} 
+                    onCategoryChange={setActiveCategory} 
+                    categories={CATEGORIES} 
+                    onPostClick={handlePostClick} 
+                  />
+                } />
+                <Route path="/about" element={<AboutPage onBack={handleGoHome} scrollToContact={scrollToContact} />} />
+                <Route path="/post/:id" element={
+                  selectedPost ? (
+                    <div className="max-w-4xl mx-auto w-full">
+                      <PostDetail post={selectedPost} allPosts={BLOG_POSTS} onBack={handleGoHome} onPostClick={handlePostClick} />
+                    </div>
+                  ) : (
+                    <div className="text-center py-20">
+                      <h2 className="text-2xl font-bold">Post not found</h2>
+                      <button onClick={handleGoHome} className="mt-4 text-oracle-red underline">Return Home</button>
+                    </div>
+                  )
+                } />
+                {/* Mobile-only views */}
+                <Route path="/explore" element={
+                  <div className="lg:hidden py-4 space-y-8 max-w-2xl mx-auto">
+                    <Sidebar
+                      categories={CATEGORIES}
+                      activeCategory={activeCategory}
+                      onCategoryChange={(cat) => {
+                        setActiveCategory(cat);
+                        navigate('/');
+                      }}
+                    />
+                  </div>
+                } />
+                <Route path="/ai" element={
+                  <div className="lg:hidden py-4 h-[calc(100vh-16rem)] min-h-[500px] max-w-2xl mx-auto">
+                    <OracleAssistant />
+                  </div>
+                } />
+                <Route path="/more" element={
+                  <div className="lg:hidden py-6 text-center space-y-8 max-w-xl mx-auto">
+                    <div
+                      className="relative isolate w-48 h-48 bg-slate-200/50 dark:bg-slate-800/50 backdrop-blur-md rounded-full mx-auto overflow-hidden shadow-xl cursor-pointer p-2 border border-slate-200 dark:border-slate-700"
+                      onClick={() => setIsAboutModalOpen(true)}
+                    >
+                      <div className="absolute inset-[-20%] bg-oracle-red/30 liquid-shape blur-[20px] -z-10 animate-pulse-slow"></div>
+                      <img src="/avatar.png" alt="Author" className="w-full h-full object-cover rounded-full" />
+                    </div>
+                    <div className="grid grid-cols-2 gap-4 px-4">
+                      <button onClick={handleGoHome} className="relative isolate overflow-hidden bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl p-6 rounded-3xl border border-slate-100 dark:border-slate-800 font-black text-xs uppercase tracking-widest text-slate-800 dark:text-white group">
+                        <div className="absolute inset-[-50%] bg-oracle-red/10 liquid-shape blur-[30px] opacity-0 group-hover:opacity-100 transition-opacity -z-10"></div>
+                        Home
+                      </button>
+                      <button onClick={() => navigateTo('about')} className="relative isolate overflow-hidden bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl p-6 rounded-3xl border border-slate-100 dark:border-slate-800 font-black text-xs uppercase tracking-widest text-slate-800 dark:text-white group">
+                        <div className="absolute inset-[-50%] bg-oracle-red/10 liquid-shape blur-[30px] opacity-0 group-hover:opacity-100 transition-opacity -z-10"></div>
+                        About
+                      </button>
+                    </div>
+                  </div>
+                } />
+              </Routes>
             </motion.div>
           </AnimatePresence>
         </div>
