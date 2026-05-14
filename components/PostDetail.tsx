@@ -147,6 +147,25 @@ const renderContent = (content: string) => {
           const trimmed = line.trim();
           if (!trimmed) return null;
 
+          // YouTube Embed Check: @[youtube](id)
+          const ytMatch = trimmed.match(/^@\[youtube\]\((.*?)\)/);
+          if (ytMatch) {
+            const videoId = ytMatch[1];
+            return (
+              <div key={i} className="my-12 relative aspect-video rounded-[2rem] overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 group">
+                <div className="absolute inset-0 bg-oracle-red/5 liquid-shape blur-3xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                <iframe
+                  className="absolute inset-0 w-full h-full z-10"
+                  src={`https://www.youtube.com/embed/${videoId}`}
+                  title="YouTube video player"
+                  frameBorder="0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  allowFullScreen
+                ></iframe>
+              </div>
+            );
+          }
+
           if (trimmed.startsWith('### ')) {
             return <h3 key={i} className="text-xl font-black text-slate-800 dark:text-white mt-10 mb-4 tracking-tight uppercase flex items-center gap-3"><span className="w-8 h-1 bg-oracle-red rounded-full"></span>{formatText(trimmed.replace('### ', ''))}</h3>;
           }

@@ -83,9 +83,12 @@ export const ORACLE_NEWS: OracleNews[] = [
 export const BLOG_POSTS: BlogPost[] = [
   {
     id: '18',
-    title: 'Chat History: Event Delegation & Native Event Listeners in Oracle APEX',
+    title: 'Event Delegation & Native Event Listeners in Oracle APEX',
     excerpt: 'In APEX, regions like Interactive Grids, Classic Reports, and Cards are constantly refreshing via AJAX. Master Event Delegation to attach listeners to static parents and ensure your code never breaks.',
     content: `
+      ## 🎥 Video Tutorial
+      @[youtube](-Im-Y1kyGx0)
+
       ## 💡 The Core Problem: The "Disappearing" Event Listener
       Imagine you have a Classic Report of employees, and you add a "Details" button to each row. When the page first loads, you use JavaScript to attach a \`click\` event listener to each one.
 
